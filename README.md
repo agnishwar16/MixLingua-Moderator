@@ -1,7 +1,7 @@
 ---
 title: MixLingua Auto-Moderator
 emoji: 🛡️
-colorFrom: slate
+colorFrom: gray
 colorTo: indigo
 sdk: gradio
 sdk_version: 6.31.0
