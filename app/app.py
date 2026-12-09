@@ -11,8 +11,18 @@ load_dotenv()
 
 import gradio as gr
 import pandas as pd
+import torch
 from transformers import pipeline
 from groq import Groq
+
+try:
+    import spaces
+except ImportError:
+    class _DummySpaces:
+        @staticmethod
+        def GPU(fn=None, **_kwargs):
+            return fn if fn is not None else (lambda f: f)
+    spaces = _DummySpaces()
 
 # Model paths
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -41,7 +51,8 @@ def get_gatekeeper():
             "text-classification",
             model=model_to_load,
             tokenizer=model_to_load,
-            top_k=None
+            top_k=None,
+            device=0 if torch.cuda.is_available() else -1
         )
     return _gatekeeper
 
@@ -51,10 +62,12 @@ def get_captioner():
         _captioner = pipeline(
             "image-to-text",
             model="nlpconnect/vit-gpt2-image-captioning",
-            framework="pt"
+            framework="pt",
+            device=0 if torch.cuda.is_available() else -1
         )
     return _captioner
 
+@spaces.GPU
 def moderate_hinglish_text(text, api_key_input, selected_model):
     if not text or not text.strip():
         return "Please enter text to analyze.", {}, "", "", ""
@@ -147,6 +160,7 @@ Return ONLY the rewritten sentence, with no surrounding quotes or extra chatter.
             "Failed"
         )
 
+@spaces.GPU
 def moderate_multimodal(image, hinglish_text, api_key_input, selected_model):
     if image is None:
         return "Please upload an image.", ""
