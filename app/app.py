@@ -251,9 +251,9 @@ with gr.Blocks(title="MixLingua Auto-Moderator") as demo:
     with gr.Sidebar():
         gr.Markdown("### ⚙️ Pipeline Configuration")
         api_key_box = gr.Textbox(
-            label="Groq API Key",
-            placeholder="gsk_... (reads from .env if empty)",
-            value=os.getenv("GROQ_API_KEY", ""),
+            label="Groq API Key (Optional Override)",
+            placeholder="Uses Space/server secret automatically if left blank",
+            value="",
             type="password"
         )
         model_dropdown = gr.Dropdown(
